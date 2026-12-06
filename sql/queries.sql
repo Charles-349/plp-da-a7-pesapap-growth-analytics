@@ -1,1 +1,3 @@
-
+-- PesaPap Growth Analytics
+-- SQL business questions and data validation
+-- Database: pesapap.db
