@@ -134,3 +134,54 @@ SELECT
 FROM monthly_comparison
 ORDER BY transaction_month;
 
+
+-- Question (h): How does monthly transaction value by transaction-size category change over time?
+WITH classified_transactions AS (
+    SELECT
+        strftime('%Y-%m', t.txn_date) AS transaction_month,
+        t.amount,
+        CASE
+            WHEN t.amount >= 2000 THEN 'High Value'
+            ELSE 'Lower Value'
+        END AS transaction_category
+    FROM transactions AS t
+    INNER JOIN users AS u
+        ON t.user_id = u.user_id
+    WHERE t.txn_date >= u.signup_date
+),
+monthly_category_values AS (
+    SELECT
+        transaction_month,
+        transaction_category,
+        COUNT(*) AS total_transactions,
+        SUM(amount) AS total_transaction_value
+    FROM classified_transactions
+    GROUP BY transaction_month, transaction_category
+),
+category_comparison AS (
+    SELECT
+        transaction_month,
+        transaction_category,
+        total_transactions,
+        total_transaction_value,
+        LAG(total_transaction_value) OVER (
+            PARTITION BY transaction_category
+            ORDER BY transaction_month
+        ) AS previous_month_value
+    FROM monthly_category_values
+)
+SELECT
+    transaction_month,
+    transaction_category,
+    total_transactions,
+    ROUND(total_transaction_value, 2) AS total_transaction_value,
+    ROUND(previous_month_value, 2) AS previous_month_value,
+    CASE
+        WHEN previous_month_value IS NULL THEN 'No previous month'
+        WHEN total_transaction_value > previous_month_value THEN 'Growth'
+        WHEN total_transaction_value < previous_month_value THEN 'Decline'
+        ELSE 'No change'
+    END AS performance_status
+FROM category_comparison
+ORDER BY transaction_month, transaction_category;
+
