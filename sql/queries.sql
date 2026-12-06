@@ -12,3 +12,13 @@ SELECT
 FROM transactions AS t
 LEFT JOIN users AS u
     ON t.user_id = u.user_id;
+
+
+-- Question (a): How many users signed up in each county?
+SELECT
+    county,
+    COUNT(*) AS total_users
+FROM users
+GROUP BY county
+ORDER BY total_users DESC;
+
