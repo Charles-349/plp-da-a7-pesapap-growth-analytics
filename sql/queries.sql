@@ -53,3 +53,20 @@ LEFT JOIN transactions AS t
 GROUP BY u.acquisition_channel
 ORDER BY total_users DESC;
 
+-- Question (d): Who are the top 10 users by total transaction value?
+SELECT
+    u.user_id,
+    u.county,
+    u.acquisition_channel,
+    COUNT(t.txn_id) AS total_transactions,
+    ROUND(SUM(t.amount), 2) AS total_transaction_value
+FROM users AS u
+INNER JOIN transactions AS t
+    ON u.user_id = t.user_id
+GROUP BY
+    u.user_id,
+    u.county,
+    u.acquisition_channel
+ORDER BY total_transaction_value DESC
+LIMIT 10;
+
