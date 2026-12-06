@@ -83,3 +83,14 @@ WHERE t.txn_date >= u.signup_date
 GROUP BY strftime('%Y-%m', t.txn_date)
 ORDER BY transaction_month;
 
+
+-- Question (f): How do conversion rates compare between experiment groups A and B?
+SELECT
+    "group" AS experiment_group,
+    COUNT(*) AS total_users,
+    SUM(converted) AS converted_users,
+    COUNT(*) - SUM(converted) AS non_converted_users,
+    ROUND(AVG(converted) * 100, 2) AS conversion_rate_pct
+FROM experiment
+GROUP BY "group"
+ORDER BY experiment_group;
