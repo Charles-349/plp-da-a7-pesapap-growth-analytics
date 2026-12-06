@@ -34,3 +34,22 @@ GROUP BY product
 ORDER BY total_transaction_value DESC;
 
 
+-- Question (c): How many users came from each acquisition channel, and how many transacted?
+SELECT
+    u.acquisition_channel,
+    COUNT(DISTINCT u.user_id) AS total_users,
+    COUNT(DISTINCT CASE
+        WHEN t.txn_id IS NOT NULL THEN u.user_id
+    END) AS transacting_users,
+    ROUND(
+        100.0 * COUNT(DISTINCT CASE
+            WHEN t.txn_id IS NOT NULL THEN u.user_id
+        END) / COUNT(DISTINCT u.user_id),
+        2
+    ) AS transacting_user_rate_pct
+FROM users AS u
+LEFT JOIN transactions AS t
+    ON u.user_id = t.user_id
+GROUP BY u.acquisition_channel
+ORDER BY total_users DESC;
+
