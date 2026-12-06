@@ -22,3 +22,15 @@ FROM users
 GROUP BY county
 ORDER BY total_users DESC;
 
+
+-- Question (b): What are the transaction volume and total value for each product?
+SELECT
+    product,
+    COUNT(*) AS total_transactions,
+    SUM(amount) AS total_transaction_value,
+    ROUND(AVG(amount), 2) AS average_transaction_value
+FROM transactions
+GROUP BY product
+ORDER BY total_transaction_value DESC;
+
+
