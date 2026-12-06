@@ -70,3 +70,16 @@ GROUP BY
 ORDER BY total_transaction_value DESC
 LIMIT 10;
 
+-- Question (e): What is the monthly transaction volume, value, and active user count?
+SELECT
+    strftime('%Y-%m', t.txn_date) AS transaction_month,
+    COUNT(*) AS total_transactions,
+    COUNT(DISTINCT t.user_id) AS active_users,
+    ROUND(SUM(t.amount), 2) AS total_transaction_value
+FROM transactions AS t
+INNER JOIN users AS u
+    ON t.user_id = u.user_id
+WHERE t.txn_date >= u.signup_date
+GROUP BY strftime('%Y-%m', t.txn_date)
+ORDER BY transaction_month;
+
