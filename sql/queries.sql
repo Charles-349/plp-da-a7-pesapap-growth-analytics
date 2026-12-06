@@ -94,3 +94,43 @@ SELECT
 FROM experiment
 GROUP BY "group"
 ORDER BY experiment_group;
+
+
+-- Question (g): How does valid monthly transaction value change compared with the previous month?
+WITH monthly_values AS (
+    SELECT
+        strftime('%Y-%m', t.txn_date) AS transaction_month,
+        SUM(t.amount) AS total_transaction_value
+    FROM transactions AS t
+    INNER JOIN users AS u
+        ON t.user_id = u.user_id
+    WHERE t.txn_date >= u.signup_date
+    GROUP BY strftime('%Y-%m', t.txn_date)
+),
+monthly_comparison AS (
+    SELECT
+        transaction_month,
+        total_transaction_value,
+        LAG(total_transaction_value) OVER (
+            ORDER BY transaction_month
+        ) AS previous_month_value
+    FROM monthly_values
+)
+SELECT
+    transaction_month,
+    ROUND(total_transaction_value, 2) AS total_transaction_value,
+    ROUND(previous_month_value, 2) AS previous_month_value,
+    ROUND(
+        100.0 * (total_transaction_value - previous_month_value)
+        / NULLIF(previous_month_value, 0),
+        2
+    ) AS month_on_month_growth_pct,
+    CASE
+        WHEN previous_month_value IS NULL THEN 'No previous month'
+        WHEN total_transaction_value > previous_month_value THEN 'Growth'
+        WHEN total_transaction_value < previous_month_value THEN 'Decline'
+        ELSE 'No change'
+    END AS performance_status
+FROM monthly_comparison
+ORDER BY transaction_month;
+
